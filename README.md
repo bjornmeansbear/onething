@@ -115,3 +115,11 @@ Built working with Claude Code.
 - `npm run build` / `npm run preview`: production build and preview
 - `npm run preview:cf`: build, then run the Cloudflare Pages runtime locally
 - `npm run deploy`: build and deploy with Wrangler
+
+## Maybe later
+
+- Rename to **wjunthing**. "One" is said "wun," so the name already has the w sound the Wj family needs (wjerk, wjeather, wjorth). Read aloud, it still says "one thing." A rename means changing the repo, the Cloudflare project and the URL. Another option is to keep the name and host it at onething.wjerk.shop.
+
+## License
+
+[AGPL-3.0](LICENSE): use it, change it, share it. If you change it and run it as a website, share your changes too.

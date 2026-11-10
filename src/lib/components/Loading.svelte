@@ -3,6 +3,7 @@
 	export let empty = false;
 	export let sorting = false;
 	export let onRetry;
+	import { DEMO } from '$lib/demo.js';
 </script>
 
 <div class="text-center py-16">
@@ -16,7 +17,7 @@
 		{:else if empty}
 			Nothing incomplete in Notion right now. Nice.
 		{:else}
-			Loading from Notion...
+			{DEMO ? 'Dealing the sample tasks…' : 'Loading from Notion...'}
 		{/if}
 	{/if}
 </div>

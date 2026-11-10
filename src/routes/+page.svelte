@@ -5,6 +5,11 @@
 	import Loading from '$lib/components/Loading.svelte';
 	import Focus from '$lib/components/Focus.svelte';
 	import { byUrgency, STACK_SIZE } from '$lib/priority.js';
+	import { DEMO, DEMO_TASKS } from '$lib/demo.js';
+
+	// Demo mode only: the ids done in this tab, so a new stack deals what's
+	// left. Nothing leaves the browser.
+	const demoDone = new Set();
 
 	// ── phases: loading → sorting → focus
 	// (an emptied stack stays in focus: the sticker under the pile deals the next one)
@@ -42,6 +47,16 @@
 		loadError = '';
 		loaded = false;
 		aiOff = false;
+		if (DEMO) {
+			tasks = DEMO_TASKS.filter((t) => !demoDone.has(t.id));
+			// Everything done: start the demo over rather than end on an empty page.
+			if (!tasks.length) {
+				demoDone.clear();
+				tasks = DEMO_TASKS;
+			}
+			await buildStack();
+			return;
+		}
 		try {
 			const res = await fetch('/api/tasks');
 			if (!res.ok) throw new Error(await res.text());
@@ -60,6 +75,15 @@
 
 	async function buildStack() {
 		phase = 'sorting';
+		if (DEMO) {
+			// The same tier order the real sort enforces; the reasons are canned.
+			stack = deal(byUrgency(tasks).slice(0, STACK_SIZE));
+			hand = stack;
+			doneCount = 0;
+			mantraIdx = Math.floor(Math.random() * MANTRAS.length);
+			phase = 'focus';
+			return;
+		}
 		try {
 			const res = await fetch('/api/sort', {
 				method: 'POST',
@@ -92,7 +116,11 @@
 
 	function advance(completed) {
 		const card = stack[0];
-		if (completed) {
+		if (completed && DEMO) {
+			demoDone.add(card.id);
+			doneCount++;
+			stack = stack.slice(1);
+		} else if (completed) {
 			// Fire-and-forget — don't block the UI on the Notion write. If it
 			// fails, the task is still open in Notion and simply comes back.
 			pendingWrites.push(
@@ -139,7 +167,9 @@
 	<!-- Status pinned to the bottom corners, out of the cards' way: how the
 	     stack was sorted on the left, done count on the right — the side the
 	     Done button and the leaving card go. -->
-	{#if aiOff}
+	{#if DEMO}
+		<p class="corner corner-left" role="status">Demo · sample tasks · nothing is saved</p>
+	{:else if aiOff}
 		<p class="corner corner-left" role="status">AI off · sorted by priority instead</p>
 	{/if}
 	{#if phase === 'focus' && doneCount}

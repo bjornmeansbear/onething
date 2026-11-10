@@ -1,6 +1,7 @@
 {
   "name": "one-thing",
   "version": "0.1.0",
+  "license": "AGPL-3.0-only",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +10,7 @@
     "preview": "vite preview",
     "preview:cf": "npm run build && wrangler pages dev .svelte-kit/cloudflare",
     "deploy": "npm run build && wrangler pages deploy .svelte-kit/cloudflare",
+    "deploy:demo": "VITE_ONETHING_DEMO=1 npm run build && wrangler pages deploy .svelte-kit/cloudflare --project-name onething-demo --branch main",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
   },
