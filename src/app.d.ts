@@ -6,6 +6,7 @@ declare global {
 				NOTION_TOKEN?: string;
 				NOTION_DATABASE_ID?: string;
 				ANTHROPIC_API_KEY?: string;
+				ACCESS_KEY?: string;
 			};
 		}
 	}

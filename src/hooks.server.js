@@ -1,11 +1,15 @@
 import { env } from '$env/dynamic/private';
 import { error, redirect } from '@sveltejs/kit';
+import { dev } from '$app/environment';
+import { DEMO } from '$lib/demo.js';
 
 // A private-link gate for a one-person tool.
 //
 // Visit /k/<ACCESS_KEY> once per device. That sets a long-lived cookie, and
-// the cookie is what lets /api/* through. No ACCESS_KEY set = gate is off,
-// so the demo build and plain local dev keep working.
+// the cookie is what lets /api/* through.
+//
+// Off only for the demo build and local dev. A deployed copy with no
+// ACCESS_KEY refuses every /api call (503) rather than serving open.
 //
 // The cookie holds a SHA-256 of the key, not the key itself.
 
@@ -29,10 +33,28 @@ function safeEqual(a, b) {
 
 /** @type {import('@sveltejs/kit').Handle} */
 export async function handle({ event, resolve }) {
-	const key = event.platform?.env?.ACCESS_KEY ?? env.ACCESS_KEY;
-	if (!key) return resolve(event);
-
 	const { pathname } = event.url;
+
+	// The public demo never calls /api, so it refuses those routes outright,
+	// even if someone later puts real credentials in the demo project.
+	if (DEMO) {
+		if (pathname.startsWith('/api/')) throw error(404, 'Not found');
+		return resolve(event);
+	}
+
+	const key = event.platform?.env?.ACCESS_KEY ?? env.ACCESS_KEY;
+
+	// No key set. Local dev stays open for convenience. A real deployment
+	// fails closed instead, so a missing or deleted secret can never leave
+	// your tasks open to anyone.
+	if (!key) {
+		if (dev) return resolve(event);
+		if (pathname.startsWith('/api/')) {
+			throw error(503, 'ACCESS_KEY is not set. See the README.');
+		}
+		return resolve(event);
+	}
+
 	const expected = await sha256(key);
 
 	// The private link: set the cookie, then drop the key from the address bar.
