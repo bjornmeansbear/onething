@@ -20,6 +20,8 @@ It fits my Notion setup and nobody else's. Fork it if it is useful to you. I can
 5. **Skip** sends the card to the back of the pile with a tab on it. It comes back around.
 6. Finish the pile and a sticker offers to deal the next five.
 
+**Try the demo:** [onething.wjerk.shop](https://onething.wjerk.shop). It deals made-up tasks. It never touches Notion or Claude, and nothing you do there is saved.
+
 Claude ranks with four questions:
 
 1. What breaks if I don't do this today?
@@ -81,7 +83,7 @@ To use a different to-do app, rewrite `src/routes/api/tasks/+server.js` (load th
 
 ```bash
 npm install
-cp .env.example .env   # then fill in the three values
+cp .env.example .env   # then fill in the values
 npm run dev
 ```
 
@@ -90,14 +92,26 @@ npm run dev
 | `NOTION_TOKEN` | The integration's secret |
 | `NOTION_DATABASE_ID` | The ID of the tasks database, from its URL |
 | `ANTHROPIC_API_KEY` | Claude API key, used by `/api/sort` |
+| `ACCESS_KEY` | A long random string that keeps strangers out of a deployed copy (see below). Optional for local dev. |
 
-Keep all three out of git. `.env` and `.dev.vars` are already ignored.
+Keep all four out of git. `.env` and `.dev.vars` are already ignored. GitHub's secret scanning and push protection are worth turning on for your fork.
 
 ## Deploying
 
-The app has no login, on purpose. It is one person's tool, run by that person with their own tasks. That also means anyone who has the URL of a deployed copy can read the tasks and mark them done. If that matters to you, put the deployment behind something like Cloudflare Access.
+This code is public, and your tasks are not. They stay private because the secrets live only in your hosting settings and the app refuses to answer without your key.
 
-For Cloudflare Pages: build command `npm run build`, output directory `.svelte-kit/cloudflare`, and the same three variables set as secrets in the Pages project. `npm run preview:cf` runs the Cloudflare runtime locally and reads `.dev.vars`.
+**The private link.** A deployed copy has no login page. Instead, you visit `/k/<your ACCESS_KEY>` once on each device. That sets a long-lived, `HttpOnly` cookie and sends you to the app. Every `/api` route (tasks, sort, done) returns 401 without that cookie. Make the key long and random: `openssl rand -base64 24 | tr -d '/+='`.
+
+**It fails closed.** If `ACCESS_KEY` is missing on a deployed copy, `/api` returns 503 instead of serving your tasks to anyone. Only local `npm run dev` and the demo build run without it.
+
+**If the link leaks.** Change `ACCESS_KEY` in your hosting settings, redeploy, and open the new link on each device.
+
+**Two deployments.** I run two Cloudflare Pages projects from this repo:
+
+1. **The real app.** Git-connected, so a push to `main` redeploys it. Build command `npm run build`, output directory `.svelte-kit/cloudflare`, with all four variables set as secrets. It lives on an address I don't publish.
+2. **The public demo.** Built with `VITE_ONETHING_DEMO=1`, which swaps in made-up tasks and makes `/api` return 404. It has no secrets. `npm run deploy:demo` builds and uploads it, and it does not update on a push.
+
+If you only want the app for yourself, you only need the first. `npm run preview:cf` runs the Cloudflare runtime locally and reads `.dev.vars`.
 
 ## Stack
 
@@ -114,10 +128,11 @@ Built working with Claude Code.
 - `npm run build` / `npm run preview`: production build and preview
 - `npm run preview:cf`: build, then run the Cloudflare Pages runtime locally
 - `npm run deploy`: build and deploy with Wrangler
+- `npm run deploy:demo`: build the demo (made-up tasks, no secrets) and deploy it to its own project
 
 ## Maybe later
 
-- Rename to **wjunthing**. "One" is said "wun," so the name already has the w sound the Wj family needs (wjerk, wjeather, wjorth). Read aloud, it still says "one thing." A rename means changing the repo, the Cloudflare project and the URL. Another option is to keep the name and host it at onething.wjerk.shop.
+- Rename to **wjunthing**. "One" is said "wun," so the name already has the w sound the Wj family needs (wjerk, wjeather, wjorth). Read aloud, it still says "one thing." A rename means changing the repo, the Cloudflare projects and the URLs.
 
 ## License
 
