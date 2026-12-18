@@ -164,12 +164,23 @@
 		{/if}
 	</Window>
 
+	<!-- Demo only: what this is, below the cards so the cards stay the focus. -->
+	{#if DEMO}
+		<div class="win demo-note-wrap">
+			<p class="demo-note">
+				This is a mock-up, a functioning demo of onething, something I made to help me go
+				through my Notion tasks. If you like this, you can definitely make it work yourself.
+				The code's on
+				<a href="https://github.com/bjornmeansbear/onething">GitHub</a>.
+			</p>
+			<p class="demo-status" role="status">Demo · sample tasks · nothing is saved</p>
+		</div>
+	{/if}
+
 	<!-- Status pinned to the bottom corners, out of the cards' way: how the
 	     stack was sorted on the left, done count on the right — the side the
 	     Done button and the leaving card go. -->
-	{#if DEMO}
-		<p class="corner corner-left" role="status">Demo · sample tasks · nothing is saved</p>
-	{:else if aiOff}
+	{#if !DEMO && aiOff}
 		<p class="corner corner-left" role="status">AI off · sorted by priority instead</p>
 	{/if}
 	{#if phase === 'focus' && doneCount}
@@ -179,6 +190,34 @@
 </div>
 
 <style>
+	/* Same width as the cards (.win), pulled up a little so it reads as a
+	   footnote to the stack. Ground ink, the only tone that passes on the gray. */
+	.demo-note-wrap {
+		margin-top: -1rem;
+		padding-inline: 32px;
+	}
+
+	.demo-note {
+		margin: 0;
+		max-width: 36rem;
+		font-size: 0.875rem;
+		line-height: 1.5rem;
+	}
+
+	/* The demo's status line lives here, in the flow, rather than pinned to the
+	   corner, where it would sit on top of the note on a phone. */
+	.demo-status {
+		margin: 0.75rem 0 0;
+		font-size: 0.8125rem;
+		line-height: 1.125rem;
+	}
+
+	.demo-note a {
+		color: inherit;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
 	/* Secondary text, not chrome: small, in the ground's ink (no muted tone
 	   passes on the gray — see app.css). */
 	.corner {
